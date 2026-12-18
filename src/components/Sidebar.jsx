@@ -4,7 +4,6 @@ import {
   Users,
   UserPlus,
   Settings,
-  LogOut,
   GraduationCap
 } from "lucide-react";
 
@@ -46,23 +45,27 @@ function Sidebar({ activePage, setActivePage }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <button className="menu-item">
+        <button
+          className={`menu-item ${
+            activePage === "Settings" ? "active" : ""
+          }`}
+          onClick={() => setActivePage("Settings")}
+        >
           <Settings size={20} />
           <span>Settings</span>
         </button>
 
-        <button className="menu-item">
-          <LogOut size={20} />
-          <span>Logout</span>
-        </button>
-
-        <div className="sidebar-profile">
+        <button
+          type="button"
+          className="sidebar-profile"
+          onClick={() => setActivePage("Admin Profile")}
+        >
           <div className="profile-avatar">S</div>
           <div>
             <strong>Admin User</strong>
             <small>Administrator</small>
           </div>
-        </div>
+        </button>
       </div>
     </aside>
   );

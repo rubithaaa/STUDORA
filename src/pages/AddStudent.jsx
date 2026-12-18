@@ -66,11 +66,11 @@ function AddStudent({ students, editingStudent, onSave, onCancel }) {
       newErrors.rollNumber = "Roll number is required";
     } else {
       const duplicate = students.some(
-        (student) =>
-          student.rollNumber.toLowerCase() ===
-            formData.rollNumber.trim().toLowerCase() &&
-          student.id !== editingStudent?.id
-      );
+  (student) =>
+    String(student.rollNumber || "").toLowerCase() ===
+      formData.rollNumber.trim().toLowerCase() &&
+    student.id !== editingStudent?.id
+);
 
       if (duplicate) {
         newErrors.rollNumber = "This roll number already exists";

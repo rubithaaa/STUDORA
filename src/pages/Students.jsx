@@ -22,9 +22,9 @@ function Students({ students, setActivePage, onEdit, onDelete }) {
     const search = searchTerm.toLowerCase();
 
     const matchesSearch =
-      student.name.toLowerCase().includes(search) ||
-      student.rollNumber.toLowerCase().includes(search) ||
-      student.email.toLowerCase().includes(search);
+  String(student.name || "").toLowerCase().includes(search) ||
+  String(student.rollNumber || "").toLowerCase().includes(search) ||
+  String(student.email || "").toLowerCase().includes(search);
 
     const matchesDepartment =
       departmentFilter === "All" ||

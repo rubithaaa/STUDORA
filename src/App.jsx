@@ -7,74 +7,95 @@ import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
 import AddStudent from "./pages/AddStudent";
+import Settings from "./pages/Settings";
+import AdminProfile from "./pages/AdminProfile";
+
+import {
+  getStudents,
+  addStudent,
+  updateStudent,
+  deleteStudent
+} from "./services/api";
 
 import "./App.css";
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
-
-  const [students, setStudents] = useState(() => {
-    try {
-      const savedStudents = localStorage.getItem("studora_students");
-      return savedStudents ? JSON.parse(savedStudents) : [];
-    } catch {
-      return [];
-    }
-  });
-
+  const [students, setStudents] = useState([]);
   const [editingStudent, setEditingStudent] = useState(null);
-
   const [toast, setToast] = useState("");
-
-  useEffect(() => {
-    localStorage.setItem("studora_students", JSON.stringify(students));
-  }, [students]);
+  const [loading, setLoading] = useState(true);
 
   const showToast = (message) => {
     setToast(message);
-
-    window.setTimeout(() => {
-      setToast("");
-    }, 3000);
+    window.setTimeout(() => setToast(""), 3000);
   };
 
-  const handleSaveStudent = (studentData) => {
-    if (editingStudent) {
-      setStudents((previous) =>
-        previous.map((student) =>
-          student.id === editingStudent.id
-            ? { ...studentData, id: editingStudent.id }
-            : student
-        )
-      );
+  // Fetch students from MySQL
+  useEffect(() => {
+    const loadStudents = async () => {
+      try {
+        const data = await getStudents();
+        setStudents(data);
+      } catch (error) {
+        showToast(error.message || "Unable to load students");
+      } finally {
+        setLoading(false);
+      }
+    };
 
-      setEditingStudent(null);
-      setActivePage("Students");
-      showToast("Student details updated successfully!");
-    } else {
-      const newStudent = {
-        ...studentData,
-        id: crypto.randomUUID()
-      };
+    loadStudents();
+  }, []);
 
-      setStudents((previous) => [...previous, newStudent]);
+  // Add or update student
+  const handleSaveStudent = async (studentData) => {
+    try {
+      if (editingStudent) {
+        await updateStudent(editingStudent.id, studentData);
+        setStudents((previous) =>
+          previous.map((student) =>
+            student.id === editingStudent.id
+              ? { ...student, ...studentData }
+              : student
+          )
+        );
 
-      setActivePage("Students");
-      showToast("Student registered successfully!");
+        setEditingStudent(null);
+        setActivePage("Students");
+        showToast("Student updated successfully!");
+      } else {
+        await addStudent(studentData);
+
+        const updatedStudents = await getStudents();
+        setStudents(updatedStudents);
+
+        setActivePage("Students");
+        showToast("Student registered successfully!");
+      }
+    } catch (error) {
+      showToast(error.message || "Unable to save student");
     }
   };
 
+  // Edit student
   const handleEditStudent = (student) => {
     setEditingStudent(student);
     setActivePage("Add Student");
   };
 
-  const handleDeleteStudent = (id) => {
-    setStudents((previous) =>
-      previous.filter((student) => student.id !== id)
-    );
+  // Delete student
+  const handleDeleteStudent = async (id) => {
+    try {
+      await deleteStudent(id);
 
-    showToast("Student deleted successfully!");
+      setStudents((previous) =>
+        previous.filter((student) => student.id !== id)
+      );
+
+      showToast("Student deleted successfully!");
+    } catch (error) {
+      showToast(error.message || "Unable to delete student");
+    }
   };
 
   const handleNavigate = (page) => {
@@ -86,6 +107,10 @@ function App() {
   };
 
   const renderPage = () => {
+    if (loading) {
+      return <h2>Loading student records...</h2>;
+    }
+
     switch (activePage) {
       case "Dashboard":
         return (
@@ -117,6 +142,10 @@ function App() {
             }}
           />
         );
+        case "Settings":
+  return <Settings />;  
+  case "Admin Profile":
+  return <AdminProfile />;
 
       default:
         return (
@@ -130,7 +159,6 @@ function App() {
 
   return (
     <div className="app-layout">
-
       <Sidebar
         activePage={activePage}
         setActivePage={handleNavigate}
@@ -150,7 +178,6 @@ function App() {
           {toast}
         </div>
       )}
-
     </div>
   );
 }

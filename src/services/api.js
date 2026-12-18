@@ -1,54 +1,35 @@
+const API_URL = "https://student-management-api-9son.onrender.com/api/students";
 
-const API_URL = "http://localhost:5000/api/students";
-
-// Handle API responses
-const handleResponse = async (response) => {
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
-    }
-
-    return data;
-};
-
-// GET: Fetch all students
 export const getStudents = async () => {
     const response = await fetch(API_URL);
-    return handleResponse(response);
+    if (!response.ok) throw new Error("Failed to fetch students");
+    return response.json();
 };
 
-// POST: Add a student
 export const addStudent = async (student) => {
     const response = await fetch(API_URL, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(student)
     });
-
-    return handleResponse(response);
+    if (!response.ok) throw new Error("Failed to add student");
+    return response.json();
 };
 
-// PUT: Update a student
 export const updateStudent = async (id, student) => {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(student)
     });
-
-    return handleResponse(response);
+    if (!response.ok) throw new Error("Failed to update student");
+    return response.json();
 };
 
-// DELETE: Delete a student
 export const deleteStudent = async (id) => {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE"
     });
-
-    return handleResponse(response);
+    if (!response.ok) throw new Error("Failed to delete student");
+    return response.json();
 };
